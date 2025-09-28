@@ -8,14 +8,36 @@
 import SwiftUI
 
 struct ContentView: View {
+    
+    @ObservedObject var userListViewModel : UserListViewModel
+    
+    init(){
+        self.userListViewModel = UserListViewModel(service: LocaleService())
+    }
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-        }
-        .padding()
+        
+            List(userListViewModel.userList , id:\.id){user in
+                VStack {
+                    
+                    Text(user.username)
+                        .font(.title3)
+                        .foregroundColor(.blue)
+                        .frame(maxWidth: .infinity , alignment: .leading)
+                    Text(user.name)
+                        .foregroundColor(.green)
+                        .frame(maxWidth: .infinity , alignment: .leading)
+                    Text(user.email)
+                        .foregroundColor(.black)
+                        .frame(maxWidth: .infinity , alignment: .leading)
+                    
+                    
+                }
+                
+                
+            }.task {
+                await userListViewModel.downloadUsers()
+            }
     }
 }
 
